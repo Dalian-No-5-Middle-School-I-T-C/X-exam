@@ -1148,6 +1148,26 @@ test('t-export：范围与列选择都是真按钮，微信 button 的默认样�
   assert.equal(prop('.ta-class-label', 'min-width'), '0', 'flex 项默认 min-width:auto，长班名会撑破选择器行');
 });
 
+test('t-export 移动端：已选列说明占满主区，排序操作固定为紧凑尺寸', () => {
+  const exp = readRel('pages', 't-export', 't-export.wxml');
+  const css = wxssRules('pages/t-export/t-export.wxss');
+  const prop = (sel, key) => effectiveProp(css, sel, key);
+  assert.match(exp, /class="sel-actions"[\s\S]*?class="mv[^"]*"[\s\S]*?class="mv[^"]*"[\s\S]*?class="del"/,
+    '上移、下移和移除控件应收在同一操作组');
+  assert.equal(prop('.sel-main', 'min-width'), '0', '名称区必须允许收缩以免挤出屏幕');
+  assert.equal(prop('.sel-actions', 'display'), 'flex');
+  assert.equal(prop('.sel-actions', 'flex'), 'none');
+  assert.equal(prop('.mv', 'width'), '58rpx');
+  assert.equal(prop('.mv', 'min-width'), '58rpx');
+  assert.equal(prop('.mv', 'max-width'), '58rpx');
+  assert.equal(prop('.mv', 'flex'), '0 0 58rpx');
+  assert.equal(prop('.del', 'width'), '58rpx');
+  assert.equal(prop('.sel-label', 'max-width'), '100%');
+  assert.equal(prop('.sel-label', 'overflow-wrap'), 'anywhere');
+  assert.equal(prop('.opt-row.seg .opt', 'white-space'), 'normal', '窄屏分段文案允许自然换行');
+  assert.equal(prop('.export-action', 'width'), '100%', '主要导出操作应占满可用宽度');
+});
+
 // 上一条修的是具体一处，这一条是通栏守卫：导出页有几处类名是从 t-analysis / t-ranking 抄来的
 // （.chip、.ta-link），而那是页面级样式、app.wxss 里并没有，抄名不带样式就成了裸文本。
 test('排版回归：导出页用到的每个类名都在本页或 app.wxss 里有定义', () => {

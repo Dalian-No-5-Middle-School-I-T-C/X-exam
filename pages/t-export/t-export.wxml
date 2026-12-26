@@ -47,11 +47,13 @@
             <text class="sel-label">{{item.label}}</text>
             <text class="sel-meta meta">{{item.group}} · Excel 表头「{{item.header}}」</text>
           </view>
-          <button class="mv {{item.canUp ? '' : 'off'}}" disabled="{{!item.canUp}}"
-                  data-index="{{item.index}}" data-delta="-1" bindtap="onMoveCol">↑</button>
-          <button class="mv {{item.canDown ? '' : 'off'}}" disabled="{{!item.canDown}}"
-                  data-index="{{item.index}}" data-delta="1" bindtap="onMoveCol">↓</button>
-          <button class="del" data-id="{{item.id}}" bindtap="onRemoveCol">×</button>
+          <view class="sel-actions">
+            <button class="mv {{item.canUp ? '' : 'off'}}" aria-label="上移此列" disabled="{{!item.canUp}}"
+                    data-index="{{item.index}}" data-delta="-1" bindtap="onMoveCol">↑</button>
+            <button class="mv {{item.canDown ? '' : 'off'}}" aria-label="下移此列" disabled="{{!item.canDown}}"
+                    data-index="{{item.index}}" data-delta="1" bindtap="onMoveCol">↓</button>
+            <button class="del" aria-label="移除此列" data-id="{{item.id}}" bindtap="onRemoveCol">×</button>
+          </view>
         </view>
       </view>
 
@@ -138,7 +140,7 @@
     <!-- 6. 导出 -->
     <view class="card anim {{ready ? 'show' : ''}}" style="animation-delay: 200ms">
       <view class="section-title">生成文件</view>
-      <button wx:if="{{!exporting}}" class="btn-primary" bindtap="onExport">开始导出</button>
+      <button wx:if="{{!exporting}}" class="btn-primary export-action" bindtap="onExport">开始导出</button>
       <block wx:else>
         <view class="prog"><view class="prog-fill" style="width: {{progressPct}}%"></view></view>
         <view class="meta prog-txt">{{progressDone}} / {{progressTotal}}<text wx:if="{{progressName}}"> · {{progressName}}</text></view>

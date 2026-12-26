@@ -1,6 +1,18 @@
 <!-- pages/login/login.wxml -->
 <view class="container login">
+  <view class="paper-field" aria-hidden="true">
+    <view class="sheet sheet-back"></view>
+    <view class="sheet sheet-middle"></view>
+    <view class="sheet sheet-front"></view>
+  </view>
   <view class="hero-sec anim {{ready ? 'show' : ''}}">
+    <view class="folio" aria-hidden="true">
+      <view wx:for="{{[-32,-26,-20,-14,-8,-2,4,10,16,22,28,34,40,46,52,58]}}" wx:key="*this"
+            class="leaf"
+            style="transform: rotate({{item}}deg)">
+        <view class="leaf-face" style="animation-delay: -{{index * 0.32}}s"></view>
+      </view>
+    </view>
     <view class="logo">PX</view>
     <view class="h-title">学生成绩查询</view>
     <view class="eyebrow"><text class="en">PROJECT-X / DALIAN NO.5</text></view>

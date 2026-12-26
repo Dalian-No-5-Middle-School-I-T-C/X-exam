@@ -6,7 +6,9 @@
   --border: rgba(0, 0, 0, 0.06);
   --text-1: #0F0F0F;
   --text-3: #8A8A8A;
-  --shadow: none;
+  --r-card: 0;
+  --shadow-card: 3rpx 3rpx 0 rgba(26, 25, 23, 0.1);
+  --shadow: var(--shadow-card);
 
   background: var(--card-bg);
   border: 1rpx solid var(--border);
@@ -15,7 +17,8 @@
   margin-bottom: 18rpx;
   box-shadow: var(--shadow);
 }
-.sc-card:active { background: #FAF8F3; }
+.sc-card { transition: transform 0.16s ease, box-shadow 0.16s ease; }
+.sc-card:active { transform: translateY(2rpx); box-shadow: none; }
 .sc-head {
   display: flex;
   align-items: center;

@@ -32,6 +32,9 @@ page {
 
   /* 阴影 / 圆角 / 字体 */
   --shadow-hard: 8rpx 8rpx 0 var(--ink);
+  --shadow-card: 3rpx 3rpx 0 rgba(26, 25, 23, 0.1);
+  --r-card: 0;
+  --r-control: 8rpx;
   --r-pill: 999rpx;
   --font-sans: "PingFang SC", "Source Han Sans SC", "Noto Sans SC", "Microsoft YaHei", -apple-system, sans-serif;
   --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -65,7 +68,7 @@ page {
 
 view, text, input, button, scroll-view, image { box-sizing: border-box; }
 
-.container { padding: 28rpx 28rpx 56rpx; }
+.container { padding: 32rpx 32rpx 64rpx; }
 
 /* 标题 */
 /* 标题：负字距只适合拉丁字母，中文（考试名/区块名）压紧了会互相咬字，所以归零 */
@@ -74,9 +77,9 @@ view, text, input, button, scroll-view, image { box-sizing: border-box; }
   font-weight: 800;
   color: var(--text-1);
   letter-spacing: 0;
-  line-height: 1.15;
+  line-height: 1.22;
 }
-.sub { font-size: 24rpx; color: var(--text-3); font-weight: 400; letter-spacing: 0.2rpx; line-height: 1.55; }
+.sub { font-size: 24rpx; color: var(--text-3); font-weight: 400; letter-spacing: 0; line-height: 1.6; }
 .muted { color: var(--text-3); font-size: 24rpx; font-weight: 400; letter-spacing: 0.2rpx; }
 
 /* 区块标题：左侧蓝色方块条（直角） */
@@ -84,11 +87,11 @@ view, text, input, button, scroll-view, image { box-sizing: border-box; }
   display: flex;
   align-items: center;
   gap: 12rpx;
-  font-size: 40rpx;
+  font-size: 36rpx;
   font-weight: 800;
   color: var(--text-1);
   letter-spacing: 0;
-  margin: 40rpx 6rpx 18rpx;
+  margin: 36rpx 4rpx 20rpx;
 }
 .section-title::before {
   content: '';
@@ -98,15 +101,17 @@ view, text, input, button, scroll-view, image { box-sizing: border-box; }
   background: var(--blue);
 }
 
-/* 卡片：直角 + 1px 细线 + 无柔阴影 */
+/* 卡片：直角纸边配错层硬边，保留纸锋轮廓并拉开内容层次 */
 .card {
   background: var(--card-bg);
   border: 1rpx solid var(--border);
   border-radius: 0;
   padding: 28rpx;
+  box-shadow: var(--shadow-card);
 }
 .card text { line-height: 1.6; }
-.card:active { background: #FAF8F3; }
+.card--interactive { transition: transform 0.16s ease, box-shadow 0.16s ease; }
+.card--interactive:active { transform: translateY(2rpx); box-shadow: none; }
 /* 硬阴影重点卡（全工程仅 3 处：登录卡 / 成绩 hero / 天梯领奖台） */
 .card--hard { box-shadow: var(--shadow-hard); border-color: var(--ink); }
 
@@ -124,7 +129,7 @@ view, text, input, button, scroll-view, image { box-sizing: border-box; }
 }
 .tag:active { transform: scale(0.96); }
 
-/* 主按钮：蓝实底 + 胶囊 + 无阴影 + 按压缩小 */
+/* 主按钮：品牌蓝 + 紧凑圆角，保持明确的操作层级 */
 .btn-primary {
   display: flex;
   align-items: center;
@@ -134,7 +139,7 @@ view, text, input, button, scroll-view, image { box-sizing: border-box; }
   color: #fff;
   font-size: 32rpx;
   font-weight: 700;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-control);
   height: 92rpx;
   line-height: 1.2;
   border: none;
@@ -156,6 +161,11 @@ view, text, input, button, scroll-view, image { box-sizing: border-box; }
    整行套 mono + uppercase + 0.18em 时，汉字会逐字被撑开、还要按字形回退，是最刺眼的排版 bug。
    用法：<view class="eyebrow"><text class="en">EXPORT</text><text class="cn"> · 导出成绩表</text></view> */
 .eyebrow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8rpx;
+  margin-bottom: 10rpx;
   font-family: var(--font-sans);
   font-size: 20rpx;
   letter-spacing: 0.02em;
@@ -197,13 +207,14 @@ view, text, input, button, scroll-view, image { box-sizing: border-box; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-control);
   font-weight: 700;
   font-size: 30rpx;
   border: 1rpx solid transparent;
   line-height: 1.2;
 }
 .btn::after { border: none; }
+.btn { min-height: 76rpx; padding: 0 24rpx; }
 .btn.out { border-color: var(--ink); color: var(--ink); background: transparent; }
 .btn.out:active { background: var(--ink); color: var(--paper); transform: scale(0.98); }
 .btn.gho { color: var(--ink-soft); background: transparent; }
@@ -229,12 +240,12 @@ view, text, input, button, scroll-view, image { box-sizing: border-box; }
 .b-warn { background: transparent; color: var(--ink); border-color: var(--ink); }
 .b-red { background: var(--err-soft); color: var(--err-fg); border-color: var(--err-bd); }
 .b-brand { background: var(--blue-soft); color: var(--blue-deep); border-color: var(--blue-bd); }
-/* 进度条：直角 + 蓝填充 */
+/* 进度条：胶囊轨道 + 蓝填充 */
 .prog {
   height: 12rpx;
   background: var(--paper-2);
   overflow: hidden;
-  border-radius: 0;
+  border-radius: var(--r-pill);
 }
 /* 填充元素叫 .prog-fill：`.prog > i` 那条老规则里的 `<i>` 不是合法 WXML 标签，谁也用不上 */
 .prog-fill { display: block; height: 100%; background: var(--blue); }
@@ -244,6 +255,15 @@ view, text, input, button, scroll-view, image { box-sizing: border-box; }
   color: var(--text-3);
   font-size: 24rpx;
   padding: 56rpx 0;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1rpx dashed var(--line);
+  border-radius: 0;
+}
+
+.err-box {
+  border-radius: var(--r-control);
+  line-height: 1.6;
+  border-style: solid;
 }
 
 /* ── 导语段落（呼吸感） ── */
@@ -265,14 +285,16 @@ view, text, input, button, scroll-view, image { box-sizing: border-box; }
 }
 .sk {
   background: var(--paper-2);
-  border-radius: 0;
+  border-radius: var(--r-control);
   animation: skPulse 1.2s cubic-bezier(0.4, 0, 0.6, 1) infinite alternate;
 }
 .sk-card {
   background: var(--card-bg);
   border: 1rpx solid var(--border);
+  border-radius: 0;
   padding: 28rpx;
   margin-bottom: 18rpx;
+  box-shadow: var(--shadow-card);
 }
 .sk-title { height: 40rpx; width: 45%; margin: 10rpx 0 20rpx; }
 .sk-num { height: 88rpx; width: 55%; margin: 16rpx 0; }
@@ -281,3 +303,34 @@ view, text, input, button, scroll-view, image { box-sizing: border-box; }
 .sk-line.w-40 { width: 40%; }
 .sk-line.w-60 { width: 60%; }
 .sk-line.w-80 { width: 80%; }
+
+/* ── 触控反馈：轻压有回弹，选中态与纸面色平顺衔接 ── */
+button {
+  transition-property: transform, background-color, color, border-color, box-shadow, opacity;
+  transition-duration: 120ms, 180ms, 180ms, 180ms, 180ms, 140ms;
+  transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1), ease, ease, ease, ease, ease;
+}
+button:active { transform: scale(0.975); }
+
+/* 非 button 的交互控件：筛选、卡片、行入口和文字链接沿用同一缓出曲线。 */
+.tag, .chip, .trend-filter, .ta-class, .ta-link, .file-row, .hero,
+.poster-close {
+  transition-property: transform, background-color, color, border-color, box-shadow, opacity;
+  transition-duration: 160ms, 180ms, 180ms, 180ms, 180ms, 140ms;
+  transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1), ease, ease, ease, ease, ease;
+}
+.poster-close:active { transform: scale(0.94); background-color: var(--paper-2); }
+.opt::before { transition: background-color 180ms ease, transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+input { transition: border-color 180ms ease, box-shadow 180ms ease; }
+switch, checkbox, radio {
+  transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+switch:active, checkbox:active, radio:active { transform: scale(0.96); }
+
+@media (prefers-reduced-motion: reduce) {
+  button, .tag, .chip, .trend-filter, .ta-class, .ta-link, .file-row, .hero,
+  .poster-close, input, switch, checkbox, radio, .opt::before, .sk, .anim.show {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

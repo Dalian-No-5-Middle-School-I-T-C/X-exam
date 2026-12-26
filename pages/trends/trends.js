@@ -2,7 +2,8 @@
 // 分析页：成绩走势折线 + 学科对比（雷达 / 明细 / 差距柱）。
 // 两个数据源各自加载、各自出错，任一接口失败只影响自己那一段，不清空另一段。
 const scoresService = require('../../services/scoresService');
-const { normalizeTrends, normalizeSubjects, toNum } = require('../../utils/response');
+const { normalizeScores, normalizeSubjects, toNum } = require('../../utils/response');
+const { scoreRate, round1 } = require('../../utils/scoreRate');
 const { getUser } = require('../../utils/auth');
 const share = require('../../growth/share');
 const growthService = require('../../services/growthService');
@@ -10,9 +11,35 @@ const growthService = require('../../services/growthService');
 // 数值容错：响应中的字符串数字也参与绘图
 function val(v) { return toNum(v, 0); }
 
-function errMsg(err) { return (err && err.message) || '加载失败，请重试'; }
+function errMsg(err) { return (err && err.message) || '\u52a0\u8f7d\u5931\u8d25\uff0c\u8bf7\u91cd\u8bd5'; }
 
-// progress: 0→1 折线从底部生长（克制：缓出，无弹跳）
+function buildTrendGroups(scores) {
+  const byKey = Object.create(null);
+  scores.forEach(function (score) {
+    const rate = scoreRate(score);
+    if (!score.subject || rate == null) return;
+    const key = score.subject;
+    if (!byKey[key]) {
+      byKey[key] = { key: key, subject: score.subject, latestDate: '', trends: [] };
+    }
+    const group = byKey[key];
+    const date = score.graded_at || '';
+    if (date > group.latestDate) group.latestDate = date;
+    group.trends.push({
+      examName: score.exam_name || '', gradedAt: date,
+      rate: round1(rate)
+    });
+  });
+  return Object.keys(byKey).map(function (key) {
+    const group = byKey[key];
+    group.trends.sort(function (a, b) { return (a.gradedAt || '').localeCompare(b.gradedAt || ''); });
+    return group;
+  }).sort(function (a, b) {
+    return (b.latestDate || '').localeCompare(a.latestDate || '') ||
+      a.subject.localeCompare(b.subject);
+  });
+}
+
 function drawLine(ctx, w, h, pts, progress) {
   if (progress == null) progress = 1;
   ctx.clearRect(0, 0, w, h);
@@ -20,13 +47,8 @@ function drawLine(ctx, w, h, pts, progress) {
   const plotW = w - padL - padR;
   const plotH = h - padT - padB;
 
-  const all = [];
-  pts.forEach(function (p) { all.push(p.total, p.classAvg, p.gradeAvg); });
-  let min = Math.min.apply(null, all);
-  let max = Math.max.apply(null, all);
-  if (!isFinite(min) || !isFinite(max)) { min = 0; max = 100; }
-  min = Math.floor(min - 10); if (min < 0) min = 0;
-  max = Math.ceil(max + 10);
+  const min = 0;
+  const max = pts.reduce(function (top, p) { return Math.max(top, Math.ceil(p.rate / 20) * 20); }, 100);
 
   const xAt = function (i) { return padL + (pts.length === 1 ? plotW / 2 : plotW * i / (pts.length - 1)); };
   const yAt = function (v) { return padT + plotH * (1 - (v - min) / (max - min)); };
@@ -42,24 +64,31 @@ function drawLine(ctx, w, h, pts, progress) {
     const v = min + (max - min) * t / ticks;
     const y = yAt(v);
     ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
-    ctx.fillText(String(Math.round(v)), 4, y + 3);
+    ctx.fillText(Math.round(v) + '%', 4, y + 3);
   }
 
-  const series = [
-    { key: 'total', color: '#2E44FF', lw: 2.5 },
-    { key: 'classAvg', color: '#1A1917', lw: 1.5 },
-    { key: 'gradeAvg', color: '#8B887E', lw: 1.5 }
-  ];
-  series.forEach(function (s) {
-    ctx.strokeStyle = s.color; ctx.fillStyle = s.color; ctx.lineWidth = s.lw;
-    ctx.beginPath();
-    pts.forEach(function (p, i) { const x = xAt(i), y = yAt(yv(p[s.key])); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
-    ctx.stroke();
-    pts.forEach(function (p, i) { const x = xAt(i), y = yAt(yv(p[s.key])); ctx.beginPath(); ctx.arc(x, y, 2.5, 0, Math.PI * 2); ctx.fill(); });
+  ctx.strokeStyle = ctx.fillStyle = '#2E44FF';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  pts.forEach(function (p, i) {
+    const x = xAt(i), y = yAt(yv(p.rate));
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  pts.forEach(function (p, i) {
+    const x = xAt(i), y = yAt(yv(p.rate));
+    ctx.beginPath(); ctx.arc(x, y, 2.5, 0, Math.PI * 2); ctx.fill();
+    if (pts.length * 48 <= plotW || i === pts.length - 1) {
+      ctx.textAlign = 'center';
+      ctx.fillText(p.rate + '%', Math.min(x, w - 22), y - 7);
+    }
   });
 
   ctx.fillStyle = '#8B887E'; ctx.font = '9px sans-serif';
+  const maxLabels = Math.max(2, Math.floor(plotW / 48));
+  const labelStep = Math.max(1, Math.ceil(pts.length / maxLabels));
   pts.forEach(function (p, i) {
+    if (i % labelStep !== 0 && i !== pts.length - 1) return;
     const x = xAt(i);
     let lbl = p.examName || ('#' + (i + 1));
     if (lbl.length > 5) lbl = lbl.slice(0, 5);
@@ -184,6 +213,10 @@ function setupCanvas(canvas, ctx, w, h) {
 Page({
   data: {
     trends: [],
+    trendGroups: [],
+    activeTrendKey: '',
+    activeTrendSubject: '',
+    trendNotice: '',
     subjects: [],
     weakSubject: '',
     totalExams: 0,
@@ -240,17 +273,43 @@ Page({
 
   loadTrends: function (settle) {
     const self = this;
-    scoresService.fetchTrends()
+    scoresService.fetchScores()
       .then(function (r) {
-        self.setData({ trends: normalizeTrends(r), error: '' });
+        const scores = normalizeScores(r).scores;
+        const groups = buildTrendGroups(scores);
+        const active = groups.find(function (g) { return g.key === self.data.activeTrendKey; }) || groups[0];
+        self.setData({
+          trendGroups: groups,
+          activeTrendKey: active ? active.key : '',
+          activeTrendSubject: active ? active.subject : '',
+          trends: active ? active.trends : [],
+          trendNotice: scores.length && !groups.length ? '缺少有效的科目、得分或满分，暂时无法计算得分率' : '',
+          error: ''
+        });
         self.drawLine();
       })
       .catch(function (err) {
         // 失败与"没有数据"分开：错误态可点击重试；学科对比段不受影响
         self._lastAutoLoad = 0;
-        self.setData({ trends: [], error: errMsg(err) });
+        self.setData({
+          trends: [], trendGroups: [], activeTrendKey: '',
+          activeTrendSubject: '',
+          trendNotice: '', error: errMsg(err)
+        });
       })
       .finally(settle);
+  },
+
+  onTrendGroup: function (e) {
+    const key = e.currentTarget.dataset.key;
+    const group = (this.data.trendGroups || []).filter(function (item) { return item.key === key; })[0];
+    if (!group || key === this.data.activeTrendKey) return;
+    this.setData({
+      activeTrendKey: key,
+      activeTrendSubject: group.subject,
+      trends: group.trends
+    });
+    this.drawLine();
   },
 
   loadSubjects: function (settle) {
@@ -366,9 +425,7 @@ Page({
 
   drawLine: function () {
     const self = this;
-    const pts = this.data.trends.map(function (p) {
-      return { examName: p.examName, total: p.total, classAvg: p.classAvg, gradeAvg: p.gradeAvg };
-    });
+    const pts = this.data.trends;
     if (pts.length === 0) return;
     this._cancel('_trendCanvas', '_trendRaf');
     this._queryCanvas('#lineCanvas', function (canvas, ctx, w, h) {

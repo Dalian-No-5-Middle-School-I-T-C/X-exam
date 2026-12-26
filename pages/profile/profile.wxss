@@ -15,7 +15,7 @@
   font-size: 48rpx;
   font-weight: 700;
   flex-shrink: 0;
-  box-shadow: none;
+  box-shadow: 0 6rpx 16rpx rgba(46, 68, 255, 0.18);
 }
 .u-name { font-size: 32rpx; font-weight: 600; color: var(--text-1); }
 .u-info .muted { font-size: 24rpx; margin-top: 6rpx; }
@@ -56,6 +56,8 @@
 .sub-d { font-size: 24rpx; margin-top: 6rpx; }
 
 .admin-entry { display: flex; align-items: center; justify-content: space-between; }
+.admin-entry { transition: transform 0.16s ease, box-shadow 0.16s ease; }
+.admin-entry:active { transform: translateY(2rpx); box-shadow: none; }
 .admin-title { font-size: 30rpx; font-weight: 700; color: var(--text-1); }
 .admin-entry .muted { display: block; margin-top: 6rpx; }
 .admin-arrow { color: var(--text-3); font-size: 40rpx; line-height: 1; }

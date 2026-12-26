@@ -14,9 +14,12 @@
   display: inline-flex;
   align-items: center;
   gap: 10rpx;
-  padding: 10rpx 20rpx;
+  min-height: 72rpx;
+  padding: 14rpx 20rpx;
   border: 1rpx solid var(--line);
   background: #fff;
+  border-radius: var(--r-control);
+  box-shadow: var(--shadow-card);
 }
 .ta-class-label { font-size: 26rpx; color: var(--ink); font-weight: 600; }
 .ta-class-caret { font-size: 22rpx; color: var(--gray); }
@@ -28,7 +31,7 @@
 .ta-tabs { margin: 18rpx 0 6rpx; }
 .chip {
   display: inline-block;
-  padding: 12rpx 28rpx;
+  padding: 16rpx 28rpx;
   margin-right: 14rpx;
   border-radius: var(--r-pill);
   background: #fff;
@@ -70,7 +73,7 @@
 /* 小题得分率 */
 .sort-bar { display: flex; align-items: center; margin: 20rpx 0 4rpx; }
 .sort-cap { font-size: 22rpx; color: var(--gray); margin-right: 14rpx; }
-.sort-bar .chip { padding: 8rpx 22rpx; font-size: 22rpx; }
+.sort-bar .chip { padding: 12rpx 22rpx; font-size: 22rpx; }
 
 /* 得分率条：WXML 无内联 i 元素，用两层 view 表达 */
 .bar-wrap { height: 12rpx; background: var(--paper-2); margin-top: 14rpx; overflow: hidden; }

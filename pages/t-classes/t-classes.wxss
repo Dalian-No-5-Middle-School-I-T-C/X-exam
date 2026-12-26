@@ -8,7 +8,7 @@
 .sort-cap { font-size: 22rpx; color: var(--gray); margin-right: 14rpx; }
 .chip {
   display: inline-block;
-  padding: 8rpx 22rpx;
+  padding: 16rpx 22rpx;
   margin-right: 14rpx;
   border-radius: var(--r-pill);
   background: #fff;

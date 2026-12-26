@@ -6,7 +6,7 @@
   </view>
 
   <view class="sc-body">
-    <view class="sc-score">{{score.total_score}}<text wx:if="{{score.full_score != null}}" class="sc-total"> / {{score.full_score}}</text></view>
+    <view class="sc-score">{{score.total_score != null ? score.total_score : '—'}}<text wx:if="{{score.full_score > 0}}" class="sc-total"> / {{score.full_score}}</text></view>
     <view wx:if="{{score.rank != null}}" class="sc-rank">
       <text class="sc-rank-num">年排 {{score.rank}}/{{score.class_size}}</text>
       <text class="sc-pct">前 {{score.percentile}}%</text>

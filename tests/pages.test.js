@@ -124,13 +124,32 @@ test('scores.applyData sorts, dedupes subjects, computes overview', () => {
   assert.equal(page.data.latestChange, null); // 不同科目不比
   assert.equal(page.data.overview.totalExams, 3);
   assert.equal(page.data.overview.subjectCount, 2);
-  assert.equal(page.data.overview.avgScore, 85);
-  assert.equal(page.data.overview.best, '数学 90');
-  assert.equal(page.data.overview.worst, '数学 80');
+  assert.equal(page.data.overview.groupCount, 2);
+  assert.equal(page.data.overview.comparableExamCount, 3);
+  assert.deepEqual(page.data.overview.groups.map(g => [g.subject, g.count, g.avgRate]), [
+    ['数学', 2, 85], ['语文', 1, 85]
+  ]);
   assert.equal(page.data.fromCache, false);
 });
 
-test('scores.applyData computes latestChange only for same subject/full_score', () => {
+test('scores overview averages each exam rate equally within a subject', () => {
+  const page = makePage(scoresDef);
+  const overview = page.computeOverview([
+    { subject: '数学', total_score: 80, full_score: 100 },
+    { subject: '数学', total_score: 120, full_score: 150 },
+    { subject: '数学', total_score: 90, full_score: 100 },
+    { subject: '语文', total_score: 70, full_score: 100 },
+    { subject: '物理', total_score: 60, full_score: null }
+  ]);
+  assert.equal(overview.totalExams, 5);
+  assert.equal(overview.subjectCount, 3);
+  assert.equal(overview.comparableExamCount, 4);
+  assert.deepEqual(overview.groups.map(g => [g.subject, g.count, g.avgRate]), [
+    ['数学', 3, 83.3], ['语文', 1, 70]
+  ]);
+});
+
+test('scores.applyData compares same-subject rates in percentage points', () => {
   const page = makePage(scoresDef);
   page.animateHero = () => {};
   page.applyData({ scores: [
@@ -145,7 +164,34 @@ test('scores.applyData computes latestChange only for same subject/full_score', 
     { exam_id: 2, subject: '数学', total_score: 88, full_score: 150, graded_at: '2026-03-01' },
     { exam_id: 1, subject: '数学', total_score: 90, full_score: 100, graded_at: '2026-02-01' }
   ] }, false);
-  assert.equal(page2.data.latestChange, null);
+  assert.equal(page2.data.latestChange, -31.3);
+});
+
+test('scores counts real zeros, skips missing scores and invalid maxima, and sorts by rate', () => {
+  const page = makePage(scoresDef);
+  page._heroDone = true;
+  page.applyData({ scores: [
+    { subject: '数学', total_score: 0, full_score: 100 },
+    { subject: '数学', full_score: 100 },
+    { subject: '数学', total_score: 10, full_score: 0 },
+    { subject: '数学', total_score: 120, full_score: 150 },
+    { subject: '语文', total_score: 45, full_score: 50 }
+  ] });
+  assert.deepEqual(page.data.overview.groups.map(g => [g.subject, g.count, g.avgRate]), [
+    ['语文', 1, 90], ['数学', 2, 40]
+  ]);
+  assert.equal(page.data.latestChange, -80);
+});
+
+test('scores.applyData finds the previous comparable score across interleaved subjects', () => {
+  const page = makePage(scoresDef);
+  page.animateHero = () => {};
+  page.applyData({ scores: [
+    { exam_id: 3, subject: '数学', total_score: 92, full_score: 100, graded_at: '2026-04-01' },
+    { exam_id: 2, subject: '语文', total_score: 75, full_score: 100, graded_at: '2026-03-15' },
+    { exam_id: 1, subject: '数学', total_score: 88, full_score: 100, graded_at: '2026-03-01' }
+  ] }, false);
+  assert.equal(page.data.latestChange, 4);
 });
 
 test('scores.recompute filters by keyword and subject', () => {
@@ -472,7 +518,11 @@ test('detail.loadDetail 记录后端 paperVisible 作为「查看答案解析」
 });
 
 // ---------- pages/trends（分析页：成绩走势 + 学科对比） ----------
-const trendRows = { trends: [{ examName: '月考', total_score: 90, class_avg: 80, grade_avg: 70 }] };
+const trendRows = { scores: [
+  { exam_id: 2, exam_name: '期中', subject: '数学', total_score: 110, full_score: 120, graded_at: '2026-04-01' },
+  { exam_id: 1, exam_name: '月考', subject: '数学', total_score: 90, full_score: 100, graded_at: '2026-03-01' },
+  { exam_id: 3, exam_name: '月考', subject: '语文', total_score: 80, full_score: 100, graded_at: '2026-03-01' }
+] };
 const subjectRows = {
   subjects: ['数学', '语文', '英语'].map((subject, i) => ({
     subject, avg_score: 80 + i, avg_class_avg: 70 + i, gap_to_class: 10 - i, exam_count: 3, trend: 'up'
@@ -482,7 +532,7 @@ const subjectRows = {
 
 function stubUrls(map) {
   getStub = async (url) => {
-    const key = Object.keys(map).filter(k => url.indexOf(k) >= 0)[0];
+    const key = Object.keys(map).sort((a, b) => b.length - a.length).filter(k => url.indexOf(k) >= 0)[0];
     if (!key) throw new Error('未打桩的接口: ' + url);
     if (map[key] instanceof Error) throw map[key];
     return map[key];
@@ -497,12 +547,12 @@ test('trends.drawLine renders grid and series for a single point', () => {
     const m = makeCanvas();
     installCanvasQuery({ '#lineCanvas': { node: m.canvas, width: 300, height: 200 } });
     const page = makePage(trendsDef);
-    page.setData({ trends: [{ examName: '月考', total: 90, classAvg: 80, gradeAvg: 70 }] });
+    page.setData({ trends: [{ examName: '月考', rate: 90 }] });
     page.drawLine();
     now += 1000;
     m.run();
     assert.ok(m.calls.some(c => c[0] === 'clearRect'));
-    assert.ok(m.calls.some(c => c[0] === 'fillText'));
+    assert.ok(m.calls.some(c => c[0] === 'fillText' && c[1] === '90%'));
     assert.ok(m.calls.filter(c => c[0] === 'stroke').length >= 4);
     assertFiniteArgs(m.calls);
   } finally {
@@ -584,7 +634,7 @@ test('trends.drawSubjects leaves an in-flight 成绩走势 animation running', (
   });
   const page = makePage(trendsDef);
   page.setData({
-    trends: [{ examName: '月考', total: 90, classAvg: 80, gradeAvg: 70 }],
+    trends: [{ examName: '月考', rate: 90 }],
     subjects: ['数学', '语文', '英语'].map(subject => ({ subject, avgScore: 80, avgClassAvg: 70, gapToClass: 10 }))
   });
   page.drawLine();
@@ -600,7 +650,7 @@ test('trends.onHide cancels every running animation', () => {
   const line = makeCanvas();
   installCanvasQuery({ '#lineCanvas': { node: line.canvas, width: 300, height: 200 } });
   const page = makePage(trendsDef);
-  page.setData({ trends: [{ examName: '月考', total: 90, classAvg: 80, gradeAvg: 70 }] });
+  page.setData({ trends: [{ examName: '月考', rate: 90 }] });
   page.drawLine();
   assert.equal(line.pending, true);
   page.onHide();
@@ -611,7 +661,7 @@ test('trends skips a canvas that reports zero size', () => {
   const line = makeCanvas();
   installCanvasQuery({ '#lineCanvas': { node: line.canvas, width: 0, height: 0 } });
   const page = makePage(trendsDef);
-  page.setData({ trends: [{ examName: '月考', total: 90, classAvg: 80, gradeAvg: 70 }] });
+  page.setData({ trends: [{ examName: '月考', rate: 90 }] });
   // 尺寸为 0 时按 dpr 缩放会得到退化画布，画出来全是越界图形，不如不画
   page.drawLine();
   assert.equal(line.pending, false);
@@ -619,14 +669,21 @@ test('trends skips a canvas that reports zero size', () => {
 });
 
 test('trends.load fills both sections from their own endpoints', async () => {
-  stubUrls({ '/scores/me/trends': trendRows, '/scores/me/subject-comparison': subjectRows });
+  stubUrls({ '/scores/me': trendRows, '/scores/me/subject-comparison': subjectRows });
   installCanvasQuery({});
   const page = makePage(trendsDef);
   page.load();
   assert.equal(page.data.loading, true);
   await flush();
   assert.equal(page.data.loading, false);
-  assert.deepEqual(page.data.trends.map(p => p.total), [90]);
+  assert.equal(page.data.trendGroups.length, 2);
+  assert.deepEqual(page.data.trends.map(p => p.rate), [90, 91.7]);
+  assert.equal(page.data.activeTrendSubject, '数学');
+  page.onTrendGroup({ currentTarget: { dataset: { key: '语文' } } });
+  assert.deepEqual(page.data.trends.map(p => p.rate), [80]);
+  page.load();
+  await flush();
+  assert.equal(page.data.activeTrendSubject, '语文');
   assert.equal(page.data.subjects.length, 3);
   assert.equal(page.data.weakSubject, '英语');
   assert.equal(page.data.error, '');
@@ -634,12 +691,12 @@ test('trends.load fills both sections from their own endpoints', async () => {
 });
 
 test('trends.load keeps the 成绩走势 section when 学科对比 fails', async () => {
-  stubUrls({ '/scores/me/trends': trendRows, '/scores/me/subject-comparison': new Error('学科接口挂了') });
+  stubUrls({ '/scores/me': trendRows, '/scores/me/subject-comparison': new Error('学科接口挂了') });
   installCanvasQuery({});
   const page = makePage(trendsDef);
   page.load();
   await flush();
-  assert.deepEqual(page.data.trends.map(p => p.total), [90]);
+  assert.deepEqual(page.data.trends.map(p => p.rate), [90, 91.7]);
   assert.equal(page.data.error, '');
   assert.equal(page.data.subjectsError, '学科接口挂了');
   assert.deepEqual(page.data.subjects, []);
@@ -647,7 +704,7 @@ test('trends.load keeps the 成绩走势 section when 学科对比 fails', async
 });
 
 test('trends.load keeps the 学科对比 section when 成绩走势 fails', async () => {
-  stubUrls({ '/scores/me/trends': new Error('趋势接口挂了'), '/scores/me/subject-comparison': subjectRows });
+  stubUrls({ '/scores/me': new Error('趋势接口挂了'), '/scores/me/subject-comparison': subjectRows });
   installCanvasQuery({});
   const page = makePage(trendsDef);
   page.load();
@@ -658,15 +715,30 @@ test('trends.load keeps the 学科对比 section when 成绩走势 fails', async
   assert.equal(page.data.subjects.length, 3);
 });
 
+test('trends does not draw a mixed-scale line when subject or full score is missing', async () => {
+  stubUrls({
+    '/scores/me': { scores: [{ exam_id: 1, subject: '数学', total_score: 88 }] },
+    '/scores/me/subject-comparison': subjectRows
+  });
+  installCanvasQuery({});
+  const page = makePage(trendsDef);
+  page.load();
+  await flush();
+  assert.deepEqual(page.data.trends, []);
+  assert.equal(page.data.trendGroups.length, 0);
+  assert.ok(page.data.trendNotice);
+  assert.equal(page.data.error, '');
+});
+
 test('trends.load ignores a second call while one is in flight', async () => {
   const urls = [];
-  getStub = async (url) => { urls.push(url); return url.indexOf('trends') >= 0 ? trendRows : subjectRows; };
+  getStub = async (url) => { urls.push(url); return url === '/scores/me' ? trendRows : subjectRows; };
   installCanvasQuery({});
   const page = makePage(trendsDef);
   page.load();
   page.load();
   await flush();
-  assert.deepEqual(urls.sort(), ['/scores/me/subject-comparison', '/scores/me/trends']);
+  assert.deepEqual(urls.sort(), ['/scores/me', '/scores/me/subject-comparison']);
   assert.equal(page.data.loading, false);
 });
 
@@ -675,7 +747,7 @@ test('trends.onShare mounts the poster first and opens it only once injected', a
   let now = 1000;
   Date.now = () => now;
   try {
-    stubUrls({ '/scores/me/trends': trendRows, '/scores/me/subject-comparison': subjectRows });
+    stubUrls({ '/scores/me': trendRows, '/scores/me/subject-comparison': subjectRows });
     installCanvasQuery({});
     let opened = null;
     const page = makePage(trendsDef);

@@ -1,14 +1,14 @@
 // pages/scores/scores.js
 const scoresService = require('../../services/scoresService');
 const { animateNumber } = require('../../utils/animate');
-const { normalizeScores, toNum } = require('../../utils/response');
+const { normalizeScores } = require('../../utils/response');
+const { scoreRate, round1 } = require('../../utils/scoreRate');
 const growthService = require('../../services/growthService');
 const share = require('../../growth/share');
 
 function byDateDesc(a, b) {
   return (b.graded_at || '').localeCompare(a.graded_at || '');
 }
-function round1(n) { return Math.round(n * 10) / 10; }
 
 Page({
   data: {
@@ -60,11 +60,12 @@ Page({
     let latestChange = null;
     if (sorted.length >= 2) {
       const a = sorted[0];
-      const b = sorted[1];
-      // 后端 /scores/me 暂不返回 full_score（归一化为 null）：
-      // 必须双方非空且一致才比较，避免 150 分卷与 120 分卷误比
-      if (a.subject && a.subject === b.subject && a.full_score != null && a.full_score === b.full_score) {
-        latestChange = toNum(a.total_score) - toNum(b.total_score);
+      // 同科目按得分率比较，差值单位为百分点。
+      const b = sorted.slice(1).filter(function (score) {
+        return a.subject && a.subject === score.subject && scoreRate(score) != null;
+      })[0];
+      if (b && scoreRate(a) != null) {
+        latestChange = round1(scoreRate(a) - scoreRate(b));
       }
     }
     this.setData({
@@ -97,21 +98,46 @@ Page({
     }
   },
 
-  // 汇总统计卡：考试次数 / 平均分 / 学科数 / 最佳最差单科（均基于 /me 列表本地计算）
+  // 每场考试等权，按科目计算平均得分率。
   computeOverview: function (list) {
     if (!list || list.length === 0) return null;
-    const total = list.reduce(function (s, x) { return s + toNum(x.total_score); }, 0);
-    const avg = round1(total / list.length);
-    const subs = new Set(list.map(function (s) { return s.subject; }).filter(function (x) { return x; })).size;
-    const best = list.slice().sort(function (a, b) { return toNum(b.total_score) - toNum(a.total_score); })[0];
-    const worst = list.slice().sort(function (a, b) { return toNum(a.total_score) - toNum(b.total_score); })[0];
-    const label = function (e) { return (e.subject ? e.subject + ' ' : '') + (e.total_score != null ? e.total_score : '—'); };
+    const groupsByKey = Object.create(null);
+    const subjects = new Set();
+    list.forEach(function (score) {
+      if (score.subject) subjects.add(score.subject);
+      const rate = scoreRate(score);
+      if (!score.subject || rate == null) return;
+      const key = score.subject;
+      if (!groupsByKey[key]) {
+        groupsByKey[key] = {
+          subject: score.subject,
+          count: 0,
+          total: 0
+        };
+      }
+      const group = groupsByKey[key];
+      group.count += 1;
+      group.total += rate;
+    });
+    const groups = Object.keys(groupsByKey).map(function (key) {
+      const group = groupsByKey[key];
+      return {
+        key: key,
+        subject: group.subject,
+        count: group.count,
+        avgRate: round1(group.total / group.count)
+      };
+    });
+    groups.sort(function (a, b) {
+      return b.avgRate - a.avgRate || a.subject.localeCompare(b.subject);
+    });
+    const comparableExamCount = groups.reduce(function (count, group) { return count + group.count; }, 0);
     return {
       totalExams: list.length,
-      avgScore: avg,
-      subjectCount: subs,
-      best: label(best),
-      worst: label(worst)
+      subjectCount: subjects.size,
+      groupCount: groups.length,
+      comparableExamCount: comparableExamCount,
+      groups: groups
     };
   },
 

@@ -6,6 +6,7 @@
   width: 96rpx; height: 96rpx; background: var(--blue); color: #fff;
   font-weight: 800; font-size: 40rpx; letter-spacing: 1rpx;
   border: 1rpx solid var(--ink); box-shadow: var(--shadow-hard);
+  border-radius: 0;
 }
 .h-title { font-size: 48rpx; font-weight: 800; color: var(--text-1); margin: 24rpx 0 8rpx; }
 .eyebrow { font-family: var(--font-mono); font-size: 22rpx; letter-spacing: 2rpx; color: var(--text-3); }

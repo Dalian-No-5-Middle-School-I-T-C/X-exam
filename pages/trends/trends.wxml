@@ -12,14 +12,19 @@
   <!-- 成绩走势与学科对比各自成段：一段失败或无数据，另一段照常显示 -->
   <view class="section-title">成绩走势</view>
   <view wx:if="{{error}}" class="empty {{ready ? 'show' : ''}}" bindtap="onRetry">{{error}} · 点击重试</view>
+  <view wx:elif="{{trendNotice && !loading}}" class="empty {{ready ? 'show' : ''}}">{{trendNotice}}</view>
   <view wx:elif="{{trends.length === 0 && !loading}}" class="empty {{ready ? 'show' : ''}}">暂无成绩数据</view>
   <block wx:if="{{trends.length > 0}}">
+    <scroll-view wx:if="{{trendGroups.length > 1}}" scroll-x class="trend-filters">
+      <view wx:for="{{trendGroups}}" wx:key="key"
+            class="trend-filter {{activeTrendKey === item.key ? 'on' : ''}}"
+            bindtap="onTrendGroup" data-key="{{item.key}}">
+        {{item.subject}}
+      </view>
+    </scroll-view>
+    <view class="trend-caption">{{activeTrendSubject}} · 得分率</view>
     <canvas type="2d" id="lineCanvas" class="chart"></canvas>
-    <view class="legend anim {{ready ? 'show' : ''}}">
-      <text class="lg brand">总分</text>
-      <text class="lg warn">班均</text>
-      <text class="lg muted">年级均</text>
-    </view>
+    <view class="muted trend-note">得分率 = 得分 ÷ 满分 × 100%</view>
   </block>
 
   <view class="section-title">学科对比</view>

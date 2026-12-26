@@ -1,12 +1,80 @@
 /* pages/login/login.wxss — editorial-brutalist */
-.login { padding-top: 28rpx; }
+.login { position: relative; min-height: 100vh; padding-top: 28rpx; }
+.paper-field {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(132deg, #fcfbf7, #e4e0d6 56%, #f9f8f3);
+}
+.sheet {
+  position: absolute;
+  width: 156%;
+  height: 86%;
+  left: -28%;
+  border-top: 2rpx solid #fff;
+  border-radius: 50% 50% 0 0 / 32% 32% 0 0;
+  background: linear-gradient(150deg, #fff 5%, #e6e3da 38%, #faf9f5 58%);
+  box-shadow: 0 -12rpx 40rpx rgba(58, 49, 32, .09);
+  animation: paper-tide 13s ease-in-out infinite alternate;
+}
+.sheet-back { top: 36%; transform: rotate(28deg); }
+.sheet-middle { top: 68%; border-radius: 80% 20% 0 0 / 40% 15% 0 0; animation-delay: -7s; animation-duration: 17s; }
+.sheet-front {
+  top: 85%;
+  border-radius: 16% 84% 0 0 / 12% 38% 0 0;
+  animation-delay: -11s;
+  animation-duration: 15s;
+  box-shadow: 0 -4rpx 0 #344bff, 0 -14rpx 34rpx rgba(30, 43, 100, .12);
+}
+@keyframes paper-tide {
+  from { transform: translate3d(-6%, 3%, 0) rotate(-23deg); }
+  to { transform: translate3d(6%, -4%, 0) rotate(19deg); }
+}
+.folio {
+  position: absolute;
+  right: -98rpx;
+  bottom: -96rpx;
+  width: 300rpx;
+  height: 610rpx;
+  pointer-events: none;
+}
+.leaf, .leaf-face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  transform-origin: right bottom;
+}
+.leaf-face {
+  border-radius: 100% 0 0 0;
+  background: linear-gradient(115deg, #fff 12%, #f3f1e9 39%, #959699 75%);
+  box-shadow: -6rpx -3rpx 16rpx rgba(14, 17, 40, .36), inset 2rpx 0 #fff;
+  animation: page-turn 5s ease-in-out infinite alternate;
+}
+.leaf:nth-child(-n+5) .leaf-face, .leaf:nth-child(12) .leaf-face {
+  background: linear-gradient(115deg, #8198ff, #304aff 41%, #101886 80%);
+  box-shadow: -6rpx -3rpx 16rpx rgba(8, 11, 72, .42), inset 2rpx 0 #91a3ff;
+}
+@keyframes page-turn {
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(6deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet, .leaf-face { animation: none; }
+}
 
 /* 深色 hero 条 */
 .hero-sec {
+  position: relative;
+  overflow: hidden;
   background: var(--dark);
   color: var(--paper);
   padding: 40rpx 32rpx;
   border: 1rpx solid var(--line-dark);
+  border-radius: 0;
   margin-bottom: 28rpx;
 }
 .logo {
@@ -18,7 +86,7 @@
   color: #fff;
   font-size: 34rpx;
   font-weight: 800;
-  border-radius: 0;
+  border-radius: var(--r-control);
   margin-bottom: 20rpx;
 }
 .h-title {
@@ -28,12 +96,14 @@
   color: var(--paper);
   line-height: 1.2;
 }
-.hero-sec .eyebrow { color: var(--gray-on-dark); margin: 12rpx 0 18rpx; }
+.hero-sec .eyebrow { color: #bdbbb2; margin: 12rpx 0 18rpx; }
+.hero-sec .en { letter-spacing: .08em; }
 .h-feats { display: flex; flex-direction: column; gap: 8rpx; }
-.h-feat { font-family: var(--font-sans); font-size: 24rpx; color: var(--gray-on-dark); }
+.h-feat { font-family: var(--font-sans); font-size: 24rpx; color: #c9c7bf; }
 
-/* 登录卡：直角 + 硬阴影（重点卡） */
+/* 登录卡：明确的硬阴影突出主要操作区 */
 .card {
+  position: relative;
   background: var(--card-bg);
   border: 1rpx solid var(--ink);
   border-radius: 0;
@@ -51,7 +121,7 @@
 .input {
   background: var(--paper);
   border: 1rpx solid var(--border-2);
-  border-radius: 0;
+  border-radius: var(--r-control);
   padding: 24rpx 26rpx;
   color: var(--text-1);
   font-size: 30rpx;
@@ -72,13 +142,15 @@
   background: var(--err-soft);
   padding: 14rpx 20rpx;
   border: 1rpx solid var(--err-bd);
-  border-radius: 0;
+  border-radius: var(--r-control);
   line-height: 1.5;
 }
 .login-btn { margin-top: 8rpx; }
 .foot {
+  position: relative;
+  text-shadow: 0 0 6rpx var(--paper);
   text-align: center;
   margin-top: 44rpx;
   font-size: 24rpx;
-  color: var(--text-3);
+  color: var(--ink-soft);
 }

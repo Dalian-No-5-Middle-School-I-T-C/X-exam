@@ -93,7 +93,7 @@ function normalizeScores(resp) {
       exam_id: toNum(pick(s, ['exam_id', 'examId'], 0)),
       exam_name: pick(s, ['exam_name', 'examName', 'name'], ''),
       subject: pick(s, ['subject'], ''),
-      total_score: toNum(pick(s, ['total_score', 'totalScore'], 0)),
+      total_score: toNum(pick(s, ['total_score', 'totalScore'], null), null),
       full_score: toNum(pick(s, ['full_score', 'fullScore', 'max_score', 'maxScore'], null), null),
       graded_at: pick(s, ['graded_at', 'gradedAt', 'date'], ''),
       rank: pick(s, ['rank'], null),

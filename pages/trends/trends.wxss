@@ -10,9 +10,40 @@
   background: var(--card-bg);
   border-radius: 0;
   border: 1rpx solid var(--border);
-  box-shadow: none;
+  box-shadow: var(--shadow-card);
 }
 .radar { height: 460rpx; }
+.trend-filters {
+  white-space: nowrap;
+  margin: 0 0 14rpx;
+}
+.trend-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  margin-right: 12rpx;
+  padding: 12rpx 18rpx;
+  color: var(--text-2);
+  background: var(--card-bg);
+  border: 1rpx solid var(--border);
+  font-size: 23rpx;
+}
+.trend-filter.on {
+  color: var(--blue);
+  background: var(--blue-soft);
+  border-color: var(--blue-bd);
+  font-weight: 700;
+}
+.trend-caption {
+  margin: 0 0 10rpx;
+  color: var(--text-2);
+  font-size: 24rpx;
+  font-weight: 700;
+}
+.trend-note {
+  margin: 8rpx 4rpx 18rpx;
+  font-size: 21rpx;
+}
 
 /* 段内小标题：页面级 section-title 之下还有一层，用更小的字重区分 */
 .sub-label {

@@ -8,7 +8,8 @@ Component({
   data: {
     visible: false,
     generating: false,
-    posterPath: ''
+    posterPath: '',
+    title: '分享海报'
   },
 
   lifetimes: {
@@ -26,7 +27,8 @@ Component({
         return;
       }
       const self = this;
-      this.setData({ visible: true, generating: true, posterPath: '' }, function () {
+      const title = model.type === 'subjects' ? '学科对比' : (model.type === 'score' ? '成绩卡片' : '分享海报');
+      this.setData({ visible: true, generating: true, posterPath: '', title: title }, function () {
         // modal 已渲染，查询画布节点
         wx.createSelectorQuery().in(self).select('#posterCanvas')
           .fields({ node: true, size: true })

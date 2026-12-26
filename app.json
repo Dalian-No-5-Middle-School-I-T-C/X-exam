@@ -28,7 +28,7 @@
     "color": "#8B887E",
     "selectedColor": "#2E44FF",
     "backgroundColor": "#F1EFE9",
-    "borderStyle": "black",
+    "borderStyle": "white",
     "list": [
       { "pagePath": "pages/scores/scores", "text": "成绩" },
       { "pagePath": "pages/trends/trends", "text": "分析" },

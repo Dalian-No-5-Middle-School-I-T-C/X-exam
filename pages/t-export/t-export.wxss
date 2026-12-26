@@ -64,9 +64,12 @@
   flex: 1 1 0;
   min-width: 0;
   margin: 0;
-  padding: 0 8rpx;
+  padding: 0 6rpx;
   justify-content: center;
-  white-space: nowrap;
+  gap: 6rpx;
+  font-size: 23rpx;
+  line-height: 1.25;
+  white-space: normal;
   overflow: hidden;
 }
 
@@ -118,8 +121,9 @@
   margin-top: 16rpx;
   padding: 12rpx 26rpx;
   border: 1rpx solid var(--ink);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-control);
   background: #fff;
+  box-shadow: var(--shadow-card);
 }
 .ta-class:active { background: var(--paper-2); }
 /* 班名可以很长（「高一（12）班 · 中外合作办学课程实验班」），flex 项默认 min-width:auto，
@@ -132,22 +136,36 @@
 .sel-list .sel-row {
   display: flex;
   align-items: center;
-  gap: 12rpx;
+  gap: 10rpx;
   padding: 14rpx 0;
   border-bottom: 1rpx solid var(--line);
 }
 .sel-list .sel-row:last-child { border-bottom: none; }
-.sel-no { width: 40rpx; flex: none; font-size: 22rpx; color: var(--gray); }
-.sel-main { flex: 1; min-width: 0; }
-.sel-label { display: block; font-size: 28rpx; font-weight: 600; color: var(--ink); }
-.sel-meta { display: block; margin-top: 2rpx; }
+.sel-no { width: 30rpx; flex: none; font-size: 22rpx; color: var(--gray); text-align: center; }
+.sel-main { flex: 1 1 0; min-width: 0; }
+.sel-label {
+  display: block;
+  max-width: 100%;
+  font-size: 27rpx;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.sel-meta { display: block; margin-top: 3rpx; line-height: 1.4; overflow-wrap: anywhere; }
+.sel-actions { display: flex; flex: none; align-items: center; gap: 6rpx; }
 .mv, .del {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 64rpx;
-  height: 64rpx;
-  flex: none;
+  box-sizing: border-box;
+  width: 58rpx;
+  min-width: 58rpx;
+  max-width: 58rpx;
+  height: 58rpx;
+  min-height: 0;
+  max-height: 58rpx;
+  flex: 0 0 58rpx;
   font-size: 28rpx;
   color: var(--ink);
   border: 1rpx solid var(--line);
@@ -188,6 +206,10 @@
   border: 1rpx solid var(--line);
   background: #fff;
 }
+
+/* 窄屏输入设置：让两个数字框留在屏幕内，不被默认 flex 项撑出横向滚动。 */
+.row-line.tight { flex-wrap: wrap; column-gap: 10rpx; }
+.row-line.tight .cell-input { width: 92rpx; padding: 0 10rpx; }
 
 /* 模板槽位 */
 .tpl-list .tpl-row {
@@ -254,6 +276,7 @@
 .prog { margin-top: 20rpx; }
 .prog-txt { display: block; margin-top: 10rpx; }
 .cancel { display: flex; width: 300rpx; height: 72rpx; margin-top: 18rpx; font-size: 26rpx; }
+.export-action { width: 100%; margin: 12rpx 0 4rpx; }
 .res-cap { display: block; margin: 22rpx 0 4rpx; }
 .file-list .file-row {
   display: flex;

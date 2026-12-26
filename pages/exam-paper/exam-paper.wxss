@@ -46,7 +46,7 @@
 }
 .page-img {
   width: 100%;
-  border-radius: 0;
+  border-radius: var(--r-control);
   background: #fff;
   border: 1rpx solid var(--border);
 }
@@ -135,7 +135,7 @@
 }
 .crop {
   width: 360rpx;
-  border-radius: 0;
+  border-radius: var(--r-control);
   background: #fff;
   border: 1rpx solid var(--border);
 }

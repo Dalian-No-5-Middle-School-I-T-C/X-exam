@@ -17,13 +17,15 @@
         <text wx:if="{{latest.subject}}" class="tag">{{latest.subject}}</text>
       </view>
       <view class="hero-change {{latestChange > 0 ? 'up' : (latestChange < 0 ? 'down' : 'flat')}}">
-        <text wx:if="{{latestChange > 0}}">▲ {{latestChange}}</text>
-        <text wx:elif="{{latestChange < 0}}">▼ {{-latestChange}}</text>
+        <text wx:if="{{latestChange > 0}}">▲ {{latestChange}} 个百分点</text>
+        <text wx:elif="{{latestChange < 0}}">▼ {{-latestChange}} 个百分点</text>
+        <text wx:elif="{{latestChange === 0}}">持平</text>
         <text wx:else>—</text>
+        <view wx:if="{{latestChange != null}}" class="hero-change-label">得分率 · 较上次同科</view>
       </view>
     </view>
 
-    <view class="hero-score num">{{heroScore}}<text wx:if="{{latest.full_score != null}}" class="hero-total"> / {{latest.full_score}}</text></view>
+    <view class="hero-score num">{{latest.total_score != null ? heroScore : '—'}}<text wx:if="{{latest.full_score > 0}}" class="hero-total"> / {{latest.full_score}}</text></view>
 
     <view class="hero-stats">
       <view class="hero-stat">
@@ -49,7 +51,7 @@
     <button class="ghost-btn" bindtap="goLeaderboard">查看成绩天梯 ›</button>
   </view>
 
-  <view wx:if="{{latest}}" class="hero-actions">
+  <view wx:if="{{latest && latest.total_score != null}}" class="hero-actions">
     <button class="ghost-btn" bindtap="onSaveScoreCard">保存成绩卡 ›</button>
   </view>
 
@@ -60,17 +62,33 @@
       <view class="muted">考试次数</view>
     </view>
     <view class="ovw-item">
-      <view class="ovw-num">{{overview.avgScore}}</view>
-      <view class="muted">平均分</view>
-    </view>
-    <view class="ovw-item">
       <view class="ovw-num">{{overview.subjectCount}}</view>
       <view class="muted">学科数</view>
     </view>
     <view class="ovw-item">
-      <view class="ovw-num sm">{{overview.best}}</view>
-      <view class="muted">最佳单科</view>
+      <view class="ovw-num">{{overview.groupCount}}</view>
+      <view class="muted">统计学科</view>
     </view>
+    <view class="ovw-item">
+      <view class="ovw-num">{{overview.comparableExamCount}}</view>
+      <view class="muted">纳入计算</view>
+    </view>
+  </view>
+  <view wx:if="{{overview && overview.groups.length > 0}}" class="avg-groups card">
+    <view class="avg-groups-head">
+      <text class="avg-groups-title">各科平均得分率</text>
+      <text class="muted">{{overview.comparableExamCount}} 次成绩</text>
+    </view>
+    <view wx:for="{{overview.groups}}" wx:key="key" class="avg-group">
+      <view class="avg-group-main">
+        <text class="avg-group-subject">{{item.subject}}</text>
+        <text class="avg-group-scale">{{item.count}} 次考试 · 每次等权</text>
+      </view>
+      <view class="avg-group-score">{{item.avgRate}}<text class="avg-group-full">%</text></view>
+    </view>
+  </view>
+  <view wx:if="{{overview && overview.groups.length === 0}}" class="avg-note">
+    缺少有效的科目、得分或满分，暂时无法计算得分率
   </view>
 
   <!-- 搜索 + 学科筛选 -->
